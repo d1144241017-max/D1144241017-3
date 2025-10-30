@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SDGs 不塑永續－淨灘</title>
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=80') 
+                no-repeat center center fixed;
+    background-size: cover;
+    font-family: "Noto Sans TC", sans-serif;
+  }
+
+  header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    background: rgba(255,255,255,0.6);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 30px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+
+  header h1 {
+    font-size: 26px;
+    font-weight: 900;
+    color: #00695c;
+    margin: 0;
+  }
+
+  #scoreboard {
+    font-size: 18px;
+    font-weight: bold;
+    color: #2e7d32;
+  }
+
+  #gameArea {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .trash {
+    position: absolute;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+  }
+
+  .trash:hover {
+    transform: scale(1.2);
+  }
+
+  #message {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(255,255,255,0.9);
+    padding: 40px 60px;
+    border-radius: 10px;
+    font-size: 28px;
+    font-weight: bold;
+    color: #1b5e20;
+    display: none;
+    box-shadow: 0 0 20px rgba(0,0,0,0.3);
+  }
+
+  #nextLevelBtn {
+    margin-top: 20px;
+    background: #43a047;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    font-size: 20px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  #nextLevelBtn:hover {
+    background: #2e7d32;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>SDGs 不塑永續－淨灘</h1>
+    <div id="scoreboard">分數：0</div>
+  </header>
+
+  <div id="gameArea"></div>
+
+  <div id="message">
+    任務成功！<br>
+    <button id="nextLevelBtn" onclick="resetGame()">前往下一關</button>
+  </div>
+
+<script>
+const trashImages = [
+  "https://cdn-icons-png.flaticon.com/512/504/504194.png", // 保特瓶
+  "https://cdn-icons-png.flaticon.com/512/826/826070.png", // 紙類
+  "https://cdn-icons-png.flaticon.com/512/2921/2921822.png", // 餐盒
+  "https://cdn-icons-png.flaticon.com/512/1048/1048947.png", // 塑膠袋
+  "https://cdn-icons-png.flaticon.com/512/4206/4206264.png", // 保麗龍
+  "https://cdn-icons-png.flaticon.com/512/1048/1048943.png", // 飲料杯
+  "https://cdn-icons-png.flaticon.com/512/4387/4387840.png"  // 其他垃圾
+];
+
+let score = 0;
+let totalTrash = 50;
+const gameArea = document.getElementById("gameArea");
+const scoreboard = document.getElementById("scoreboard");
+const message = document.getElementById("message");
+
+function random(min, max) {
+  return Math.random() * (max - min) + min;
+}
+
+function createTrash() {
+  for (let i = 0; i < totalTrash; i++) {
+    const img = document.createElement("img");
+    img.src = trashImages[Math.floor(Math.random() * trashImages.length)];
+    img.classList.add("trash");
+    
+    const size = random(30, 80);
+    img.style.width = `${size}px`;
+    
+    const left = random(0, window.innerWidth - size);
+    const top = random(window.innerHeight * 0.5, window.innerHeight - size);
+    img.style.left = `${left}px`;
+    img.style.top = `${top}px`;
+
+    const rotation = random(0, 360);
+    img.style.transform = `rotate(${rotation}deg)`;
+
+    // 分數依垃圾大小不同
+    let points = Math.round(100 - size); // 小垃圾分高分，大垃圾低分
+    if (points < 10) points = 10;
+
+    img.addEventListener("click", () => {
+      score += points;
+      scoreboard.textContent = `分數：${score}`;
+      img.remove();
+      totalTrash--;
+      if (totalTrash <= 0) showSuccess();
+    });
+
+    gameArea.appendChild(img);
+  }
+}
+
+function showSuccess() {
+  message.style.display = "block";
+}
+
+function resetGame() {
+  message.style.display = "none";
+  gameArea.innerHTML = "";
+  score = 0;
+  totalTrash = 50;
+  scoreboard.textContent = "分數：0";
+  createTrash();
+}
+
+createTrash();
+</script>
+</body>
+</html>
